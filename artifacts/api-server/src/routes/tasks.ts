@@ -1,17 +1,9 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { db, tasksTable, projectPermissionsTable, activityLogTable } from "@workspace/db";
+import { db, tasksTable, activityLogTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { canRead, canWrite } from "../lib/projectAccess";
 
 const router: IRouter = Router();
-
-async function canAccess(req: Request, projectId: number): Promise<boolean> {
-  if (req.user?.role === "admin") return true;
-  const [perm] = await db
-    .select()
-    .from(projectPermissionsTable)
-    .where(and(eq(projectPermissionsTable.projectId, projectId), eq(projectPermissionsTable.userId, req.user!.id as string)));
-  return !!perm;
-}
 
 async function logActivity(projectId: number, actorUserId: string | undefined, actionType: string, summary: string) {
   await db.insert(activityLogTable).values({ projectId, actorUserId, actionType, summary });
@@ -19,7 +11,7 @@ async function logActivity(projectId: number, actorUserId: string | undefined, a
 
 router.get("/projects/:projectId/tasks", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canRead(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const tasks = await db.select().from(tasksTable)
     .where(eq(tasksTable.projectId, projectId))
     .orderBy(tasksTable.sortOrder);
@@ -28,7 +20,7 @@ router.get("/projects/:projectId/tasks", async (req: Request, res: Response) => 
 
 router.get("/projects/:projectId/tasks/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canRead(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [task] = await db.select().from(tasksTable)
     .where(and(eq(tasksTable.id, parseInt(req.params.id as string)), eq(tasksTable.projectId, projectId)));
   if (!task) return void res.status(404).json({ error: "Not found" });
@@ -37,7 +29,7 @@ router.get("/projects/:projectId/tasks/:id", async (req: Request, res: Response)
 
 router.post("/projects/:projectId/tasks", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { title, description, status, priority, dueDate, sortOrder } = req.body;
   const [task] = await db.insert(tasksTable).values({
     projectId,
@@ -55,7 +47,7 @@ router.post("/projects/:projectId/tasks", async (req: Request, res: Response) =>
 
 router.put("/projects/:projectId/tasks/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { title, description, status, priority, dueDate, sortOrder } = req.body;
   const [task] = await db.update(tasksTable)
     .set({ title, description, status, priority, dueDate: dueDate ? new Date(dueDate) : null, sortOrder })
@@ -68,7 +60,7 @@ router.put("/projects/:projectId/tasks/:id", async (req: Request, res: Response)
 
 router.delete("/projects/:projectId/tasks/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [task] = await db.delete(tasksTable)
     .where(and(eq(tasksTable.id, parseInt(req.params.id as string)), eq(tasksTable.projectId, projectId)))
     .returning();

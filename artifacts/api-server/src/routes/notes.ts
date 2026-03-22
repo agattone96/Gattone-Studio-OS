@@ -1,15 +1,9 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { db, notesTable, projectPermissionsTable, activityLogTable } from "@workspace/db";
+import { db, notesTable, activityLogTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { canRead, canWrite } from "../lib/projectAccess";
 
 const router: IRouter = Router();
-
-async function canAccess(req: Request, projectId: number): Promise<boolean> {
-  if (req.user?.role === "admin") return true;
-  const [perm] = await db.select().from(projectPermissionsTable)
-    .where(and(eq(projectPermissionsTable.projectId, projectId), eq(projectPermissionsTable.userId, req.user!.id as string)));
-  return !!perm;
-}
 
 async function logActivity(projectId: number, actorUserId: string | undefined, actionType: string, summary: string) {
   await db.insert(activityLogTable).values({ projectId, actorUserId, actionType, summary });
@@ -17,7 +11,7 @@ async function logActivity(projectId: number, actorUserId: string | undefined, a
 
 router.get("/projects/:projectId/notes", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canRead(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const items = await db.select().from(notesTable)
     .where(eq(notesTable.projectId, projectId))
     .orderBy(notesTable.createdAt);
@@ -26,7 +20,7 @@ router.get("/projects/:projectId/notes", async (req: Request, res: Response) => 
 
 router.get("/projects/:projectId/notes/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canRead(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [item] = await db.select().from(notesTable)
     .where(and(eq(notesTable.id, parseInt(req.params.id as string)), eq(notesTable.projectId, projectId)));
   if (!item) return void res.status(404).json({ error: "Not found" });
@@ -35,7 +29,7 @@ router.get("/projects/:projectId/notes/:id", async (req: Request, res: Response)
 
 router.post("/projects/:projectId/notes", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { noteType, title, body } = req.body;
   const [item] = await db.insert(notesTable).values({
     projectId,
@@ -50,7 +44,7 @@ router.post("/projects/:projectId/notes", async (req: Request, res: Response) =>
 
 router.put("/projects/:projectId/notes/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { noteType, title, body } = req.body;
   const [item] = await db.update(notesTable)
     .set({ noteType, title, body })
@@ -63,7 +57,7 @@ router.put("/projects/:projectId/notes/:id", async (req: Request, res: Response)
 
 router.delete("/projects/:projectId/notes/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [item] = await db.delete(notesTable)
     .where(and(eq(notesTable.id, parseInt(req.params.id as string)), eq(notesTable.projectId, projectId)))
     .returning();

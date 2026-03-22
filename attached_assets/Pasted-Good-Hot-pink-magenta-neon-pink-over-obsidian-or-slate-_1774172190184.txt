@@ -1,0 +1,477 @@
+Good. **Hot pink / magenta / neon pink over obsidian or slate** is much more distinctive for this app than emerald. Emerald was competent. This is identity.
+
+# Updated theme direction
+
+## Theme name
+
+**Obsidian Magenta**
+
+## Theme concept
+
+A deep **obsidian / blue-slate** foundation with a **hot pink / magenta / neon fuchsia** signal layer.
+
+This should feel like:
+
+* dark luxury
+* cyber-editorial
+* premium internal tool
+* sharp, feminine, aggressive
+* controlled, not candy-coated
+
+The pink is the **signal color**, not the whole screen.
+
+## Balance
+
+* **82% obsidian / slate neutrals**
+* **12% magenta / hot pink signal**
+* **6% semantic colors**
+
+Do **not** flood every component with pink. That turns “premium command center” into “beauty SaaS with a caffeine problem.”
+
+---
+
+# Updated palette
+
+## Foundation neutrals
+
+### Obsidian base
+
+* `bg-canvas`: `#07080B`
+* `bg-app`: `#0B0D12`
+* `bg-panel`: `#11131A`
+* `bg-panel-2`: `#151924`
+* `bg-elevated`: `#1A1F2B`
+* `bg-overlay`: `rgba(7, 8, 11, 0.82)`
+
+### Slate layer
+
+* `slate-900`: `#0F1722`
+* `slate-800`: `#17202B`
+* `slate-700`: `#233041`
+* `slate-600`: `#334155`
+
+### Borders
+
+* `border-soft`: `#222737`
+* `border-default`: `#2B3144`
+* `border-strong`: `#3A445C`
+
+### Text
+
+* `text-primary`: `#F7F7FB`
+* `text-secondary`: `#C3C7D4`
+* `text-muted`: `#8D95A7`
+* `text-disabled`: `#626A7B`
+* `text-on-accent`: `#160613`
+
+---
+
+# Accent system
+
+## Primary accent: hot pink / magenta
+
+Use for:
+
+* active nav
+* selected filters
+* primary actions
+* focused inputs
+* active status emphasis
+* AI actions
+* highlights
+* chart emphasis
+
+### Primary token set
+
+* `accent-magenta-300`: `#FF8FD8`
+* `accent-magenta-400`: `#FF5FC7`
+* `accent-magenta-500`: `#FF2DAA`
+* `accent-magenta-600`: `#E11D8D`
+* `accent-magenta-700`: `#B81471`
+
+## Neon variant
+
+Use carefully for glows and stronger attention states only.
+
+* `accent-neon-pink`: `#FF2BF0`
+* `accent-electric-fuchsia`: `#F725FF`
+
+## Optional support accent
+
+Use sparingly for contrast against magenta.
+
+* `accent-violet-400`: `#A78BFA`
+* `accent-cyan-400`: `#38BDF8`
+
+Best rule:
+
+* **magenta = primary**
+* **violet/cyan = occasional secondary intelligence layer**
+* **obsidian/slate = the actual system**
+
+---
+
+# Recommended gradients
+
+Use gradients in:
+
+* section dividers
+* active cards
+* hero moments
+* selected nav background
+* AI result blocks
+* primary buttons
+* hover halos
+
+## Gradient set
+
+### Main accent gradient
+
+```css
+linear-gradient(135deg, #FF2DAA 0%, #F725FF 100%)
+```
+
+### Dark luxe gradient
+
+```css
+linear-gradient(180deg, #11131A 0%, #0B0D12 100%)
+```
+
+### Accent haze overlay
+
+```css
+radial-gradient(circle at top left, rgba(255, 45, 170, 0.18), transparent 42%)
+```
+
+### Slate-magenta panel sheen
+
+```css
+linear-gradient(145deg, rgba(255, 45, 170, 0.08) 0%, rgba(17, 19, 26, 0) 42%)
+```
+
+Use gradients like a scalpel, not like a teenager discovering Photoshop.
+
+---
+
+# Semantic colors
+
+Keep semantic states readable and distinct from pink.
+
+## Success
+
+* `success-bg`: `#0F1B16`
+* `success-border`: `#1F8A5A`
+* `success-text`: `#7EE2B8`
+
+## Warning
+
+* `warning-bg`: `#1B140D`
+* `warning-border`: `#B7791F`
+* `warning-text`: `#FFD089`
+
+## Danger
+
+* `danger-bg`: `#211014`
+* `danger-border`: `#D1435B`
+* `danger-text`: `#FFA5B3`
+
+## Info
+
+* `info-bg`: `#101A26`
+* `info-border`: `#3B82F6`
+* `info-text`: `#A5C8FF`
+
+---
+
+# Lifecycle status styling
+
+Do not make every status a different bright candy color. Use mostly dark chips with colored borders/text.
+
+* **Idea**: slate-muted
+* **Shaping**: violet-muted
+* **Planned**: blue-muted
+* **Starting**: cyan-muted
+* **In Progress**: magenta-primary
+* **Waiting**: amber-muted
+* **Blocked**: rose-red-muted
+* **On Hold**: graphite-muted
+* **Review**: indigo-muted
+* **Completed**: green-muted
+* **Archived**: slate/obsidian-muted
+
+## Example chip style
+
+* background: deep neutral
+* border: tinted by status
+* text: tinted by status
+* optional tiny left dot
+
+---
+
+# UI style adjustments for this palette
+
+## Sidebar
+
+The sidebar should feel like a **black lacquer console rail** with magenta intelligence.
+
+### Active nav item
+
+* dark raised background
+* magenta border glow or inner strip
+* icon and label in near-white
+* subtle magenta haze behind active state
+
+### Hover state
+
+* slight lift in brightness
+* faint magenta tint
+* no giant glow soup
+
+---
+
+# Buttons
+
+## Primary button
+
+Use a hot pink / magenta gradient fill.
+
+### Style
+
+* background: magenta gradient
+* text: near-black
+* weight: 600
+* radius: 14px to 16px
+* hover: slightly brighter with restrained bloom
+* active: subtle darkening and press-in effect
+
+## Secondary button
+
+* obsidian/slate background
+* soft border
+* bright text
+* hover gets faint magenta border tint
+
+## Tertiary / ghost
+
+* transparent
+* muted label
+* hover gets tinted background with magenta text lift
+
+---
+
+# Inputs and forms
+
+## Text inputs
+
+Inputs should feel clean and expensive, not flat bootstrap leftovers.
+
+### Default
+
+* obsidian/slate fill
+* soft border
+* neutral text
+* placeholder muted cool gray
+
+### Focus
+
+* border turns magenta
+* subtle glow ring:
+
+```css
+0 0 0 3px rgba(255, 45, 170, 0.18)
+```
+
+### Error
+
+Keep error red. Do not use hot pink as error. Those are not the same thing unless you enjoy confusing users.
+
+---
+
+# Cards and panels
+
+## Main card style
+
+* obsidian/slate background
+* soft steel border
+* 16px to 18px radius
+* faint top-edge highlight
+* optional magenta haze for selected or important cards
+
+## Selected card
+
+* stronger border
+* magenta-tinted shadow
+* maybe a top-left gradient wash at 6% to 10% opacity
+
+## AI block styling
+
+AI surfaces should feel distinct but native.
+
+### AI panel
+
+* deep panel background
+* faint magenta-violet sheen
+* left accent rule or chip
+* source references in muted slate text
+* suggestion actions clearly separated
+
+---
+
+# Charts and data visualization
+
+Use magenta as the main narrative color.
+
+## Chart palette
+
+* primary series: `#FF2DAA`
+* secondary series: `#A78BFA`
+* tertiary series: `#38BDF8`
+* muted data: `#5E687C`
+* grid lines: `#2B3144`
+* labels: `#C3C7D4`
+
+## Dashboard metrics
+
+Numbers should be:
+
+* large
+* white or near-white
+* with magenta accent only where meaningful
+
+Do not color every metric pink. That kills signal.
+
+---
+
+# Motion adjustments
+
+Magenta palettes can get tacky fast if motion is too flashy.
+
+## Motion rules
+
+* keep transitions tight
+* use glow only on focus, hover, or selection
+* avoid long neon bloom effects
+* keep page motion subtle and editorial
+
+## Recommended accent motion
+
+* active nav pulse: tiny opacity shift
+* selected chip: micro-scale + color settle
+* drawer open: fade + 10px slide
+* AI suggestion reveal: soft upward fade, no bounce
+
+---
+
+# Typography pairing
+
+This palette wants slightly sharper typography than the emerald version.
+
+## Keep
+
+* **Inter** for body and UI
+
+## Optional display pairing
+
+If you want a stronger editorial feel:
+
+* **Inter** for all interface elements
+* **Space Grotesk** or **Sora** only for headings if the app can support it consistently
+
+If not, keep **Inter only**. One good type system beats two half-disciplined ones.
+
+---
+
+# Tailwind theme tokens
+
+Use something like this for your design tokens:
+
+```ts
+colors: {
+  canvas: "#07080B",
+  app: "#0B0D12",
+  panel: "#11131A",
+  panel2: "#151924",
+  elevated: "#1A1F2B",
+
+  slate900: "#0F1722",
+  slate800: "#17202B",
+  slate700: "#233041",
+  slate600: "#334155",
+
+  borderSoft: "#222737",
+  borderDefault: "#2B3144",
+  borderStrong: "#3A445C",
+
+  textPrimary: "#F7F7FB",
+  textSecondary: "#C3C7D4",
+  textMuted: "#8D95A7",
+  textDisabled: "#626A7B",
+
+  magenta300: "#FF8FD8",
+  magenta400: "#FF5FC7",
+  magenta500: "#FF2DAA",
+  magenta600: "#E11D8D",
+  magenta700: "#B81471",
+
+  neonPink: "#FF2BF0",
+  electricFuchsia: "#F725FF",
+
+  violet400: "#A78BFA",
+  cyan400: "#38BDF8",
+
+  success: "#7EE2B8",
+  warning: "#FFD089",
+  danger: "#FFA5B3",
+  info: "#A5C8FF",
+}
+```
+
+---
+
+# Best visual direction for this app
+
+## Recommended final aesthetic
+
+**Obsidian + slate foundation with controlled neon-magenta signal accents**
+
+This gives you:
+
+* premium internal tool energy
+* distinctive identity
+* strong contrast
+* feminine but sharp
+* more memorable than the usual green/blue enterprise sludge
+
+## Best usage rule
+
+Use magenta for:
+
+* focus
+* action
+* active state
+* intelligence
+* selected context
+* visual hierarchy peaks
+
+Use obsidian/slate for:
+
+* structure
+* density
+* background
+* readability
+* long-session comfort
+
+---
+
+# Strong recommendation
+
+Do **not** use pure neon pink everywhere.
+
+Use:
+
+* **hot pink / magenta** for most real UI accents
+* **true neon pink** only for highlights, glows, and rare emphasis moments
+
+That keeps it premium instead of turning it into a cyberpunk makeup ad.
+
+I can rewrite the full earlier design system into the **Obsidian Magenta** version with updated buttons, cards, badges, sidebar, charts, and AI panel rules.

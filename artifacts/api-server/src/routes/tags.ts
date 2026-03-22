@@ -12,11 +12,13 @@ async function canAccess(req: Request, projectId: number): Promise<boolean> {
 }
 
 router.get("/tags", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
   const tags = await db.select().from(tagsTable).orderBy(tagsTable.name);
   res.json({ data: tags });
 });
 
 router.get("/tags/:id", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
   const [tag] = await db.select().from(tagsTable).where(eq(tagsTable.id, parseInt(req.params.id as string)));
   if (!tag) return void res.status(404).json({ error: "Not found" });
   res.json({ data: tag });
