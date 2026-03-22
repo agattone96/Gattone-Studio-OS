@@ -25,8 +25,7 @@ router.get("/projects/:projectId/files/:id", async (req: Request, res: Response)
 
 router.post("/projects/:projectId/files", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (req.user?.role !== "admin") return void res.status(403).json({ error: "Admin only" });
-  if (!(await canRead(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { originalFilename, storedFilename, storagePath, mimeType, fileSize, visibility } = req.body;
   const [item] = await db.insert(filesTable).values({
     projectId,
@@ -49,8 +48,7 @@ router.post("/projects/:projectId/files", async (req: Request, res: Response) =>
 
 router.put("/projects/:projectId/files/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (req.user?.role !== "admin") return void res.status(403).json({ error: "Admin only" });
-  if (!(await canRead(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { originalFilename, visibility } = req.body;
   const [item] = await db.update(filesTable)
     .set({
@@ -65,8 +63,7 @@ router.put("/projects/:projectId/files/:id", async (req: Request, res: Response)
 
 router.delete("/projects/:projectId/files/:id", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (req.user?.role !== "admin") return void res.status(403).json({ error: "Admin only" });
-  if (!(await canRead(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [item] = await db.delete(filesTable)
     .where(and(eq(filesTable.id, parseInt(req.params.id as string)), eq(filesTable.projectId, projectId)))
     .returning();
