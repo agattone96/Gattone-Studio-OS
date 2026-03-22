@@ -1,0 +1,83 @@
+Edit only the Studio OS phase planning/spec text. Do not modify app code, schema code, route handlers, UI components, or unrelated files in this pass.
+
+Make a minimal-diff documentation edit pass across the three Studio OS phases so the wording is technically consistent, Replit-aligned, and internally coherent.
+
+Apply these exact changes:
+
+1. Phase 1: Core Infrastructure & Auth
+- Keep the architecture as:
+  - Next.js App Router frontend
+  - Express API server
+  - Replit Database (managed PostgreSQL)
+  - Replit Auth
+- Replace wording that over-specifies manual OIDC implementation with wording aligned to Replit’s current model.
+- Replace this concept:
+  - “Follow the replit-auth skill to wire OIDC login/callback/logout and session middleware into the Express server.”
+- With this concept:
+  - “Use Replit Auth via Agent, then integrate session-aware auth handling and protected route middleware in the Express server. Reconcile authenticated users with the users table and gate all /api routes except auth/health routes.”
+- Replace “Replit SQL Database” with:
+  - “Replit Database (managed PostgreSQL)”
+- Preserve:
+  - 19-table schema
+  - CRUD scope for brands, project_types, projects, tasks, milestones, notes, links, tags, files
+  - RBAC rules:
+    - Admin can access all rows/resources
+    - Viewer can access only projects allowed through project_permissions and associated project-linked records
+  - status_history creation on project status changes
+  - activity_log creation on major mutations
+
+2. Phase 2: Frontend Dashboard & Views
+- Keep the phase focused on frontend only.
+- Preserve:
+  - server-side filtering and search through API query params
+  - priority enum:
+    - Critical
+    - High
+    - Medium
+    - Low
+  - timeline as a chronological date-grouped list, not a calendar/scheduler
+  - separate UI/data sections for:
+    - decision_log
+    - activity_log
+    - status_history
+  - Admin-only archive / restore / permanent delete
+  - file list display only, with upload deferred to Phase 3
+- Tighten All Projects search wording so it explicitly covers:
+  - name
+  - summary
+  - tags
+  - current_focus
+- Keep the UI positioned as a serious internal creative operations tool, not a generic project manager.
+
+3. Phase 3: AI Features & File Uploads
+- Keep file uploads in Replit App Storage and ensure file access obeys the same permission rules as project visibility.
+- Do not describe file access as generic public download URLs.
+- Use wording that makes file retrieval authenticated or permission-checked through app/API logic.
+- Keep natural-language search as hybrid:
+  - structured filters first
+  - DB text search second
+  - AI fallback only when intent is ambiguous/semantic
+- Keep AI grounded, suggestion-first, and reviewable.
+- Require AI outputs to include explicit source references where possible, such as:
+  - source project field names
+  - source note IDs
+  - source task IDs
+- Preserve:
+  - no silent overwrites
+  - accept/reject only patches intended fields
+- Ensure Phase 3 explicitly depends on both:
+  - Phase 1: Core Infrastructure & Auth
+  - Phase 2: Frontend Dashboard & Views
+
+4. General consistency rules
+- Do not enlarge scope.
+- Do not add extra phases.
+- Do not convert this into a generic task manager.
+- Preserve the lifecycle model, archive value, contextual AI, RBAC, and internal-tool tone.
+- Keep wording concise, implementation-oriented, and technically precise.
+
+Output format:
+1. Show the fully revised text for Phase 1
+2. Show the fully revised text for Phase 2
+3. Show the fully revised text for Phase 3
+4. Then provide a short bullet list of exactly what changed

@@ -1,0 +1,133 @@
+Build a premium internal studio operating system for Gattone Studios using Replit-native tools and stable mainstream libraries.
+
+Read and follow the files already in this project, especially:
+- replit.md
+- 02-product-spec.md
+- 03-data-schema.md
+- 04-ui-ux-rules.md
+- 05-ai-behavior-rules.md
+- 06-seed-data.md
+- 07-build-phases.md
+
+This is not a client portal.
+This is not a generic task manager.
+This is not a kanban clone with a chatbot glued on.
+
+## Use this stack
+- Next.js with App Router
+- TypeScript
+- Tailwind CSS
+- Lucide React
+- Framer Motion
+- Replit SQL Database
+- Replit Auth
+- Replit App Storage
+- Replit AI Integrations
+
+## Product goal
+Create an internal project command center for managing work from idea to archive.
+
+The system must support:
+- projects that are still forming
+- projects in planning/setup
+- active projects in production
+- waiting, blocked, or on-hold work
+- completed work with retained reference value
+- archived work that is still searchable and reusable
+
+## Core entities
+At minimum implement:
+- users
+- projects
+- brands
+- project_types
+- tasks
+- milestones
+- notes
+- files
+- links
+- tags
+- project_tags
+- activity_log
+- decision_log
+- status_history
+- ai_runs
+- ai_suggestions
+- ai_project_relationships
+- ai_summaries
+
+## MVP views
+Build these real views:
+1. landing page
+2. dashboard
+3. all projects
+4. lifecycle view
+5. brand/category view
+6. priority view
+7. timeline view
+8. completed library
+9. archive library
+10. project detail page
+
+## Required AI features
+- idea structuring
+- note synthesis
+- task/milestone generation
+- next-step suggestions
+- archive summaries
+- related project detection
+- natural-language retrieval
+
+## Permissions
+Use Replit Auth.
+Implement two MVP roles:
+- Admin
+- Viewer
+
+Viewer users must only see projects and files they are allowed to access.
+Do not expose unrelated file records or project records across users.
+
+## Build method
+Work in phases.
+
+Phase 1:
+- inspect all provided spec files
+- define architecture, routes, schema, and permissions model
+- summarize your implementation plan before coding
+
+Phase 2:
+- implement auth
+- implement SQL schema and persistence
+- implement App Storage-backed file uploads
+- implement CRUD for projects, tasks, milestones, notes, files, and links
+
+Phase 3:
+- implement dashboard and all required views
+- implement grounded AI actions with Replit AI Integrations
+- load realistic seed data
+- refine the UI to match the design rules
+
+## Output expectations
+Generate a real working app, not a mockup.
+Do not leave placeholder widgets or dead buttons.
+Do not ignore the lifecycle depth.
+Do not simplify archive into a dead dump.
+
+Before stopping, verify:
+- auth works
+- data persists
+- uploads persist
+- AI actions are contextual
+- all routes render
+- search works
+- filters work
+- no dead controls remain
+
+If anything in the provided files conflicts, follow this priority order:
+1. replit.md
+2. 03-data-schema.md
+3. 05-ai-behavior-rules.md
+4. 04-ui-ux-rules.md
+5. 02-product-spec.md
+6. 07-build-phases.md
+7. 06-seed-data.md

@@ -1,0 +1,74 @@
+Do not rebuild the app. Do not refactor unrelated code. Only revise the Studio OS phase specs and any directly tied planning/config files so they are internally consistent and aligned with the current build direction.
+
+Apply these exact edits:
+
+1. Phase 1 corrections
+- Replace any wording that says or implies "react-vite artifact" with "Next.js App Router frontend".
+- If "artifact" is used as a platform term, replace it with clearer wording like "frontend app" unless it is a real internal monorepo primitive already implemented in this repo.
+- Fix the table count: the current schema list is 19 tables, not "20+".
+- Keep CRUD scope consistent everywhere. Phase 1 CRUD must explicitly cover:
+  - brands
+  - project_types
+  - projects
+  - tasks
+  - milestones
+  - notes
+  - links
+  - tags
+  - files
+- Use current Replit-native naming consistently:
+  - Replit Auth
+  - Replit SQL Database
+  - Replit App Storage
+  - Replit AI Integrations
+- Keep Express API RBAC explicit:
+  - Admin can access all permitted resources
+  - Viewer can access only projects allowed through project_permissions
+- Keep status_history and activity_log creation on relevant mutations.
+
+2. Phase 2 corrections
+- Keep this phase focused on frontend only.
+- Clarify that All Projects search/filtering is server-side through API query params, not only client-side filtering.
+- Define a real priority enum and use it consistently:
+  - Critical
+  - High
+  - Medium
+  - Low
+- Keep Timeline View as a chronological, date-grouped list. Do not expand it into a calendar scheduler.
+- Keep decision_log, activity_log, and status_history as separate data/UI sections.
+- Make archive, restore, and delete permissions explicit:
+  - Admin only for archive / restore / permanent delete
+- Keep file upload interaction out of this phase. File list display is fine.
+
+3. Phase 3 corrections
+- File upload/download must enforce the same project permission rules as project visibility.
+- Do not describe file access vaguely as generic public download URLs.
+- Use authenticated or permission-checked file access routes tied to project permissions.
+- Natural-language search must be hybrid:
+  - structured filters first
+  - DB text search second
+  - AI fallback only when intent is ambiguous or semantic
+- AI outputs must store or return explicit source references where possible, such as:
+  - source project field names
+  - source note IDs
+  - source task IDs
+- Keep AI suggestion-first and reviewable:
+  - no silent overwrites
+  - accept/reject must only patch intended fields
+- Phase 3 depends on both:
+  - Phase 1 Core Infrastructure & Auth
+  - Phase 2 Frontend Dashboard & Views
+
+4. General cleanup
+- Make terminology consistent across all three phases.
+- Remove contradictions.
+- Do not enlarge scope.
+- Do not invent extra phases.
+- Do not downgrade the app into a generic project manager.
+- Preserve the lifecycle model, archive value, contextual AI, and serious internal-tool tone.
+
+Output required:
+- show the revised text for Phase 1
+- show the revised text for Phase 2
+- show the revised text for Phase 3
+- then provide a short bullet list of exactly what was changed
