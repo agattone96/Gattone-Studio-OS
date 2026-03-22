@@ -18,5 +18,4 @@ export const projectTagsTable = pgTable("project_tags", {
 
 export const insertTagSchema = createInsertSchema(tagsTable).omit({ id: true, createdAt: true });
 export type Tag = typeof tagsTable.$inferSelect;
-export type InsertTag = typeof insertTagSchema._type;
 export type ProjectTag = typeof projectTagsTable.$inferSelect;

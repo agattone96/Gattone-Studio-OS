@@ -19,4 +19,3 @@ export const tasksTable = pgTable("tasks", {
 
 export const insertTaskSchema = createInsertSchema(tasksTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type Task = typeof tasksTable.$inferSelect;
-export type InsertTask = typeof insertTaskSchema._type;

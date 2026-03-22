@@ -15,4 +15,3 @@ export const linksTable = pgTable("links", {
 
 export const insertLinkSchema = createInsertSchema(linksTable).omit({ id: true, createdAt: true });
 export type Link = typeof linksTable.$inferSelect;
-export type InsertLink = typeof insertLinkSchema._type;

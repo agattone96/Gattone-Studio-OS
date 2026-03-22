@@ -98,7 +98,7 @@ router.get("/projects", async (req: Request, res: Response) => {
 
 router.get("/projects/:id", async (req: Request, res: Response) => {
   if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
   if (!project) return void res.status(404).json({ error: "Project not found" });
 
@@ -131,13 +131,17 @@ router.post("/projects", async (req: Request, res: Response) => {
       ownerUserId: req.user!.id,
     })
     .returning();
+  await db
+    .insert(projectPermissionsTable)
+    .values({ projectId: project.id, userId: req.user!.id, accessLevel: "editor" })
+    .onConflictDoNothing();
   await logActivity(project.id, req.user?.id, "project_created", `Project "${project.name}" created`);
   res.status(201).json({ data: await enrichProject(project) });
 });
 
 router.put("/projects/:id", async (req: Request, res: Response) => {
   if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
 
   if (!isAdmin(req)) {
     const accessible = await getAccessibleProjectIds(req.user!.id);
@@ -181,14 +185,14 @@ router.put("/projects/:id", async (req: Request, res: Response) => {
 
 router.delete("/projects/:id", async (req: Request, res: Response) => {
   if (!isAdmin(req)) return void res.status(403).json({ error: "Admin only" });
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   await db.delete(projectsTable).where(eq(projectsTable.id, id));
   res.status(204).send();
 });
 
 router.patch("/projects/:id/archive", async (req: Request, res: Response) => {
   if (!isAdmin(req)) return void res.status(403).json({ error: "Admin only" });
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   const { archiveNotes } = req.body;
   const [existing] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
   if (!existing) return void res.status(404).json({ error: "Not found" });
@@ -209,7 +213,7 @@ router.patch("/projects/:id/archive", async (req: Request, res: Response) => {
 
 router.patch("/projects/:id/restore", async (req: Request, res: Response) => {
   if (!isAdmin(req)) return void res.status(403).json({ error: "Admin only" });
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string);
   const [existing] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
   if (!existing) return void res.status(404).json({ error: "Not found" });
   const [project] = await db

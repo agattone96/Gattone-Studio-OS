@@ -16,4 +16,3 @@ export const notesTable = pgTable("notes", {
 
 export const insertNoteSchema = createInsertSchema(notesTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type Note = typeof notesTable.$inferSelect;
-export type InsertNote = typeof insertNoteSchema._type;

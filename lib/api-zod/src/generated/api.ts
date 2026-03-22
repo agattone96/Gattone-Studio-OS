@@ -1052,6 +1052,73 @@ export const ListFilesResponse = zod.object({
 });
 
 /**
+ * @summary Create a file record
+ */
+export const CreateFileParams = zod.object({
+  projectId: zod.coerce.number(),
+});
+
+export const CreateFileBody = zod.object({
+  originalFilename: zod.string(),
+  storedFilename: zod.string(),
+  storagePath: zod.string(),
+  mimeType: zod.string().nullish(),
+  fileSize: zod.number().nullish(),
+  visibility: zod.string().optional(),
+});
+
+/**
+ * @summary Get a single file record
+ */
+export const GetFileParams = zod.object({
+  projectId: zod.coerce.number(),
+  id: zod.coerce.number(),
+});
+
+export const GetFileResponse = zod.object({
+  data: zod.object({
+    id: zod.number(),
+    projectId: zod.number(),
+    uploadedByUserId: zod.string().nullish(),
+    originalFilename: zod.string(),
+    storedFilename: zod.string(),
+    storagePath: zod.string(),
+    mimeType: zod.string().nullish(),
+    fileSize: zod.number().nullish(),
+    visibility: zod.string().optional(),
+    createdAt: zod.date(),
+  }),
+});
+
+/**
+ * @summary Update a file record
+ */
+export const UpdateFileParams = zod.object({
+  projectId: zod.coerce.number(),
+  id: zod.coerce.number(),
+});
+
+export const UpdateFileBody = zod.object({
+  originalFilename: zod.string().optional(),
+  visibility: zod.string().optional(),
+});
+
+export const UpdateFileResponse = zod.object({
+  data: zod.object({
+    id: zod.number(),
+    projectId: zod.number(),
+    uploadedByUserId: zod.string().nullish(),
+    originalFilename: zod.string(),
+    storedFilename: zod.string(),
+    storagePath: zod.string(),
+    mimeType: zod.string().nullish(),
+    fileSize: zod.number().nullish(),
+    visibility: zod.string().optional(),
+    createdAt: zod.date(),
+  }),
+});
+
+/**
  * @summary Delete a file record
  */
 export const DeleteFileParams = zod.object({
@@ -1147,6 +1214,43 @@ export const ListTagsResponse = zod.object({
 export const CreateTagBody = zod.object({
   name: zod.string(),
   slug: zod.string(),
+});
+
+/**
+ * @summary Get a tag by id
+ */
+export const GetTagParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetTagResponse = zod.object({
+  data: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    slug: zod.string(),
+    createdAt: zod.date(),
+  }),
+});
+
+/**
+ * @summary Update a tag
+ */
+export const UpdateTagParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTagBody = zod.object({
+  name: zod.string().optional(),
+  slug: zod.string().optional(),
+});
+
+export const UpdateTagResponse = zod.object({
+  data: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    slug: zod.string(),
+    createdAt: zod.date(),
+  }),
 });
 
 /**

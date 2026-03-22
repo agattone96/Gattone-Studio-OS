@@ -25,6 +25,7 @@ import type {
   BrandResponse,
   CreateBrandBody,
   CreateDecisionBody,
+  CreateFileBody,
   CreateLinkBody,
   CreateMilestoneBody,
   CreateNoteBody,
@@ -37,6 +38,7 @@ import type {
   DecisionLogResponse,
   ErrorEnvelope,
   FileList,
+  FileResponse,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
   LinkList,
@@ -61,11 +63,13 @@ import type {
   TaskList,
   TaskResponse,
   UpdateBrandBody,
+  UpdateFileBody,
   UpdateLinkBody,
   UpdateMilestoneBody,
   UpdateNoteBody,
   UpdateProjectBody,
   UpdateProjectTypeBody,
+  UpdateTagBody,
   UpdateTaskBody,
 } from "./api.schemas";
 
@@ -3495,6 +3499,261 @@ export function useListFiles<
 }
 
 /**
+ * @summary Create a file record
+ */
+export const getCreateFileUrl = (projectId: number) => {
+  return `/api/projects/${projectId}/files`;
+};
+
+export const createFile = async (
+  projectId: number,
+  createFileBody: CreateFileBody,
+  options?: RequestInit,
+): Promise<FileResponse> => {
+  return customFetch<FileResponse>(getCreateFileUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createFileBody),
+  });
+};
+
+export const getCreateFileMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFile>>,
+    TError,
+    { projectId: number; data: BodyType<CreateFileBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFile>>,
+  TError,
+  { projectId: number; data: BodyType<CreateFileBody> },
+  TContext
+> => {
+  const mutationKey = ["createFile"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFile>>,
+    { projectId: number; data: BodyType<CreateFileBody> }
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return createFile(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFile>>
+>;
+export type CreateFileMutationBody = BodyType<CreateFileBody>;
+export type CreateFileMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a file record
+ */
+export const useCreateFile = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFile>>,
+    TError,
+    { projectId: number; data: BodyType<CreateFileBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFile>>,
+  TError,
+  { projectId: number; data: BodyType<CreateFileBody> },
+  TContext
+> => {
+  return useMutation(getCreateFileMutationOptions(options));
+};
+
+/**
+ * @summary Get a single file record
+ */
+export const getGetFileUrl = (projectId: number, id: number) => {
+  return `/api/projects/${projectId}/files/${id}`;
+};
+
+export const getFile = async (
+  projectId: number,
+  id: number,
+  options?: RequestInit,
+): Promise<FileResponse> => {
+  return customFetch<FileResponse>(getGetFileUrl(projectId, id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFileQueryKey = (projectId: number, id: number) => {
+  return [`/api/projects/${projectId}/files/${id}`] as const;
+};
+
+export const getGetFileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFile>>,
+  TError = ErrorType<unknown>,
+>(
+  projectId: number,
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getFile>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFileQueryKey(projectId, id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFile>>> = ({
+    signal,
+  }) => getFile(projectId, id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(projectId && id),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getFile>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetFileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFile>>
+>;
+export type GetFileQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a single file record
+ */
+
+export function useGetFile<
+  TData = Awaited<ReturnType<typeof getFile>>,
+  TError = ErrorType<unknown>,
+>(
+  projectId: number,
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getFile>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFileQueryOptions(projectId, id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a file record
+ */
+export const getUpdateFileUrl = (projectId: number, id: number) => {
+  return `/api/projects/${projectId}/files/${id}`;
+};
+
+export const updateFile = async (
+  projectId: number,
+  id: number,
+  updateFileBody: UpdateFileBody,
+  options?: RequestInit,
+): Promise<FileResponse> => {
+  return customFetch<FileResponse>(getUpdateFileUrl(projectId, id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateFileBody),
+  });
+};
+
+export const getUpdateFileMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFile>>,
+    TError,
+    { projectId: number; id: number; data: BodyType<UpdateFileBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFile>>,
+  TError,
+  { projectId: number; id: number; data: BodyType<UpdateFileBody> },
+  TContext
+> => {
+  const mutationKey = ["updateFile"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFile>>,
+    { projectId: number; id: number; data: BodyType<UpdateFileBody> }
+  > = (props) => {
+    const { projectId, id, data } = props ?? {};
+
+    return updateFile(projectId, id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFile>>
+>;
+export type UpdateFileMutationBody = BodyType<UpdateFileBody>;
+export type UpdateFileMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a file record
+ */
+export const useUpdateFile = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFile>>,
+    TError,
+    { projectId: number; id: number; data: BodyType<UpdateFileBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFile>>,
+  TError,
+  { projectId: number; id: number; data: BodyType<UpdateFileBody> },
+  TContext
+> => {
+  return useMutation(getUpdateFileMutationOptions(options));
+};
+
+/**
  * @summary Delete a file record
  */
 export const getDeleteFileUrl = (projectId: number, id: number) => {
@@ -4073,6 +4332,168 @@ export const useCreateTag = <
   TContext
 > => {
   return useMutation(getCreateTagMutationOptions(options));
+};
+
+/**
+ * @summary Get a tag by id
+ */
+export const getGetTagUrl = (id: number) => {
+  return `/api/tags/${id}`;
+};
+
+export const getTag = async (
+  id: number,
+  options?: RequestInit,
+): Promise<TagResponse> => {
+  return customFetch<TagResponse>(getGetTagUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTagQueryKey = (id: number) => {
+  return [`/api/tags/${id}`] as const;
+};
+
+export const getGetTagQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTag>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getTag>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTagQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTag>>> = ({
+    signal,
+  }) => getTag(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTag>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetTagQueryResult = NonNullable<Awaited<ReturnType<typeof getTag>>>;
+export type GetTagQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a tag by id
+ */
+
+export function useGetTag<
+  TData = Awaited<ReturnType<typeof getTag>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getTag>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTagQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a tag
+ */
+export const getUpdateTagUrl = (id: number) => {
+  return `/api/tags/${id}`;
+};
+
+export const updateTag = async (
+  id: number,
+  updateTagBody: UpdateTagBody,
+  options?: RequestInit,
+): Promise<TagResponse> => {
+  return customFetch<TagResponse>(getUpdateTagUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateTagBody),
+  });
+};
+
+export const getUpdateTagMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTag>>,
+    TError,
+    { id: number; data: BodyType<UpdateTagBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTag>>,
+  TError,
+  { id: number; data: BodyType<UpdateTagBody> },
+  TContext
+> => {
+  const mutationKey = ["updateTag"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTag>>,
+    { id: number; data: BodyType<UpdateTagBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateTag(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTagMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTag>>
+>;
+export type UpdateTagMutationBody = BodyType<UpdateTagBody>;
+export type UpdateTagMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a tag
+ */
+export const useUpdateTag = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTag>>,
+    TError,
+    { id: number; data: BodyType<UpdateTagBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTag>>,
+  TError,
+  { id: number; data: BodyType<UpdateTagBody> },
+  TContext
+> => {
+  return useMutation(getUpdateTagMutationOptions(options));
 };
 
 /**

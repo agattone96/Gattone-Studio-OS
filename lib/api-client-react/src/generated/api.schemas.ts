@@ -359,6 +359,24 @@ export interface FileList {
   data: File[];
 }
 
+export interface FileResponse {
+  data: File;
+}
+
+export interface CreateFileBody {
+  originalFilename: string;
+  storedFilename: string;
+  storagePath: string;
+  mimeType?: string | null;
+  fileSize?: number | null;
+  visibility?: string;
+}
+
+export interface UpdateFileBody {
+  originalFilename?: string;
+  visibility?: string;
+}
+
 export interface Link {
   id: number;
   projectId: number;
@@ -400,6 +418,11 @@ export interface TagResponse {
 export interface CreateTagBody {
   name: string;
   slug: string;
+}
+
+export interface UpdateTagBody {
+  name?: string;
+  slug?: string;
 }
 
 export interface ActivityLogEntry {

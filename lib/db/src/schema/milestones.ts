@@ -18,4 +18,3 @@ export const milestonesTable = pgTable("milestones", {
 
 export const insertMilestoneSchema = createInsertSchema(milestonesTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type Milestone = typeof milestonesTable.$inferSelect;
-export type InsertMilestone = typeof insertMilestoneSchema._type;

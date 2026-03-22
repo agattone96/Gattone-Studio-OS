@@ -735,8 +735,61 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FileList"
+    post:
+      tags: [files]
+      operationId: createFile
+      summary: Create a file record
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFileBody"
+      responses:
+        "201":
+          description: File record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileResponse"
 
   /projects/{projectId}/files/{id}:
+    get:
+      tags: [files]
+      operationId: getFile
+      summary: Get a single file record
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: File record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileResponse"
+    put:
+      tags: [files]
+      operationId: updateFile
+      summary: Update a file record
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFileBody"
+      responses:
+        "200":
+          description: Updated file record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileResponse"
     delete:
       tags: [files]
       operationId: deleteFile
@@ -847,6 +900,38 @@ paths:
                 $ref: "#/components/schemas/TagResponse"
 
   /tags/{id}:
+    get:
+      tags: [tags]
+      operationId: getTag
+      summary: Get a tag by id
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Tag
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagResponse"
+    patch:
+      tags: [tags]
+      operationId: updateTag
+      summary: Update a tag
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTagBody"
+      responses:
+        "200":
+          description: Updated tag
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagResponse"
     delete:
       tags: [tags]
       operationId: deleteTag
@@ -1827,6 +1912,40 @@ components:
           items:
             $ref: "#/components/schemas/File"
 
+    FileResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/File"
+
+    CreateFileBody:
+      type: object
+      required: [originalFilename, storedFilename, storagePath]
+      properties:
+        originalFilename:
+          type: string
+        storedFilename:
+          type: string
+        storagePath:
+          type: string
+        mimeType:
+          type: string
+          nullable: true
+        fileSize:
+          type: integer
+          nullable: true
+        visibility:
+          type: string
+
+    UpdateFileBody:
+      type: object
+      properties:
+        originalFilename:
+          type: string
+        visibility:
+          type: string
+
     # Link
     Link:
       type: object
@@ -1920,6 +2039,14 @@ components:
     CreateTagBody:
       type: object
       required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+
+    UpdateTagBody:
+      type: object
       properties:
         name:
           type: string

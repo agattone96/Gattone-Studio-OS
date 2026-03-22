@@ -7,7 +7,7 @@ const router: IRouter = Router();
 async function canAccess(req: Request, projectId: number): Promise<boolean> {
   if (req.user?.role === "admin") return true;
   const [perm] = await db.select().from(projectPermissionsTable)
-    .where(and(eq(projectPermissionsTable.projectId, projectId), eq(projectPermissionsTable.userId, req.user!.id)));
+    .where(and(eq(projectPermissionsTable.projectId, projectId), eq(projectPermissionsTable.userId, req.user!.id as string)));
   return !!perm;
 }
 
@@ -16,7 +16,7 @@ async function logActivity(projectId: number, actorUserId: string | undefined, a
 }
 
 router.get("/projects/:projectId/links", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const items = await db.select().from(linksTable)
     .where(eq(linksTable.projectId, projectId))
@@ -25,7 +25,7 @@ router.get("/projects/:projectId/links", async (req: Request, res: Response) => 
 });
 
 router.post("/projects/:projectId/links", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { label, url, linkType } = req.body;
   const [item] = await db.insert(linksTable).values({
@@ -40,22 +40,22 @@ router.post("/projects/:projectId/links", async (req: Request, res: Response) =>
 });
 
 router.put("/projects/:projectId/links/:id", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { label, url, linkType } = req.body;
   const [item] = await db.update(linksTable)
     .set({ label, url, linkType })
-    .where(and(eq(linksTable.id, parseInt(req.params.id)), eq(linksTable.projectId, projectId)))
+    .where(and(eq(linksTable.id, parseInt(req.params.id as string)), eq(linksTable.projectId, projectId)))
     .returning();
   if (!item) return void res.status(404).json({ error: "Not found" });
   res.json({ data: item });
 });
 
 router.delete("/projects/:projectId/links/:id", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [item] = await db.delete(linksTable)
-    .where(and(eq(linksTable.id, parseInt(req.params.id)), eq(linksTable.projectId, projectId)))
+    .where(and(eq(linksTable.id, parseInt(req.params.id as string)), eq(linksTable.projectId, projectId)))
     .returning();
   if (item) await logActivity(projectId, req.user?.id, "link_deleted", `Link "${item.label}" removed`);
   res.status(204).send();

@@ -9,7 +9,7 @@ async function canAccess(req: Request, projectId: number): Promise<boolean> {
   const [perm] = await db
     .select()
     .from(projectPermissionsTable)
-    .where(and(eq(projectPermissionsTable.projectId, projectId), eq(projectPermissionsTable.userId, req.user!.id)));
+    .where(and(eq(projectPermissionsTable.projectId, projectId), eq(projectPermissionsTable.userId, req.user!.id as string)));
   return !!perm;
 }
 
@@ -18,7 +18,7 @@ async function logActivity(projectId: number, actorUserId: string | undefined, a
 }
 
 router.get("/projects/:projectId/tasks", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const tasks = await db.select().from(tasksTable)
     .where(eq(tasksTable.projectId, projectId))
@@ -27,16 +27,16 @@ router.get("/projects/:projectId/tasks", async (req: Request, res: Response) => 
 });
 
 router.get("/projects/:projectId/tasks/:id", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [task] = await db.select().from(tasksTable)
-    .where(and(eq(tasksTable.id, parseInt(req.params.id)), eq(tasksTable.projectId, projectId)));
+    .where(and(eq(tasksTable.id, parseInt(req.params.id as string)), eq(tasksTable.projectId, projectId)));
   if (!task) return void res.status(404).json({ error: "Not found" });
   res.json({ data: task });
 });
 
 router.post("/projects/:projectId/tasks", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { title, description, status, priority, dueDate, sortOrder } = req.body;
   const [task] = await db.insert(tasksTable).values({
@@ -54,12 +54,12 @@ router.post("/projects/:projectId/tasks", async (req: Request, res: Response) =>
 });
 
 router.put("/projects/:projectId/tasks/:id", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { title, description, status, priority, dueDate, sortOrder } = req.body;
   const [task] = await db.update(tasksTable)
     .set({ title, description, status, priority, dueDate: dueDate ? new Date(dueDate) : null, sortOrder })
-    .where(and(eq(tasksTable.id, parseInt(req.params.id)), eq(tasksTable.projectId, projectId)))
+    .where(and(eq(tasksTable.id, parseInt(req.params.id as string)), eq(tasksTable.projectId, projectId)))
     .returning();
   if (!task) return void res.status(404).json({ error: "Not found" });
   await logActivity(projectId, req.user?.id, "task_updated", `Task "${task.title}" updated`);
@@ -67,10 +67,10 @@ router.put("/projects/:projectId/tasks/:id", async (req: Request, res: Response)
 });
 
 router.delete("/projects/:projectId/tasks/:id", async (req: Request, res: Response) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const [task] = await db.delete(tasksTable)
-    .where(and(eq(tasksTable.id, parseInt(req.params.id)), eq(tasksTable.projectId, projectId)))
+    .where(and(eq(tasksTable.id, parseInt(req.params.id as string)), eq(tasksTable.projectId, projectId)))
     .returning();
   if (task) await logActivity(projectId, req.user?.id, "task_deleted", `Task "${task.title}" deleted`);
   res.status(204).send();

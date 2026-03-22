@@ -68,4 +68,3 @@ export const projectsTable = pgTable("projects", {
 
 export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type Project = typeof projectsTable.$inferSelect;
-export type InsertProject = typeof insertProjectSchema._type;

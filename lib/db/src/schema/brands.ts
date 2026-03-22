@@ -13,4 +13,3 @@ export const brandsTable = pgTable("brands", {
 
 export const insertBrandSchema = createInsertSchema(brandsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type Brand = typeof brandsTable.$inferSelect;
-export type InsertBrand = typeof insertBrandSchema._type;

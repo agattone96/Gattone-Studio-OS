@@ -36,4 +36,3 @@ export const insertDecisionLogSchema = createInsertSchema(decisionLogTable).omit
 export type ActivityLog = typeof activityLogTable.$inferSelect;
 export type DecisionLog = typeof decisionLogTable.$inferSelect;
 export type StatusHistory = typeof statusHistoryTable.$inferSelect;
-export type InsertDecisionLog = typeof insertDecisionLogSchema._type;
