@@ -48,12 +48,18 @@ router.put("/projects/:projectId/milestones/:id", async (req: Request, res: Resp
   const projectId = parseInt(req.params.projectId as string);
   if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { title, description, targetDate, status, sortOrder } = req.body;
+  const [existing] = await db.select({ status: milestonesTable.status }).from(milestonesTable)
+    .where(and(eq(milestonesTable.id, parseInt(req.params.id as string)), eq(milestonesTable.projectId, projectId)));
   const [item] = await db.update(milestonesTable)
     .set({ title, description, targetDate: targetDate ? new Date(targetDate) : null, status, sortOrder })
     .where(and(eq(milestonesTable.id, parseInt(req.params.id as string)), eq(milestonesTable.projectId, projectId)))
     .returning();
   if (!item) return void res.status(404).json({ error: "Not found" });
-  await logActivity(projectId, req.user?.id, "milestone_updated", `Milestone "${item.title}" updated`);
+  if (status === "completed" && existing?.status !== "completed") {
+    await logActivity(projectId, req.user?.id, "milestone_completed", `Milestone "${item.title}" completed`);
+  } else {
+    await logActivity(projectId, req.user?.id, "milestone_updated", `Milestone "${item.title}" updated`);
+  }
   res.json({ data: item });
 });
 

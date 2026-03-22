@@ -36,6 +36,27 @@ export const GetCurrentAuthUserResponse = zod.object({
 });
 
 /**
+ * @summary Alias for /auth/user — get the currently authenticated user
+ */
+export const GetMeHeader = zod.object({
+  Authorization: zod.string().optional(),
+});
+
+export const GetMeResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.string(),
+      email: zod.string().nullish(),
+      firstName: zod.string().nullish(),
+      lastName: zod.string().nullish(),
+      profileImageUrl: zod.string().nullish(),
+      role: zod.string().nullish(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
  * @summary Start the browser OIDC login flow
  */
 export const BeginBrowserLoginQueryParams = zod.object({

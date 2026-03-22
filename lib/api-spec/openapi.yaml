@@ -65,6 +65,22 @@ paths:
               schema:
                 $ref: "#/components/schemas/AuthUserEnvelope"
 
+  /me:
+    get:
+      tags: [Auth]
+      operationId: getMe
+      summary: Alias for /auth/user — get the currently authenticated user
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+        - $ref: "#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: Auth status resolved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserEnvelope"
+
   /login:
     get:
       tags: [Auth]

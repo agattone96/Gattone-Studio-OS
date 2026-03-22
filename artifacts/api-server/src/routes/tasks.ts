@@ -49,12 +49,18 @@ router.put("/projects/:projectId/tasks/:id", async (req: Request, res: Response)
   const projectId = parseInt(req.params.projectId as string);
   if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const { title, description, status, priority, dueDate, sortOrder } = req.body;
+  const [existing] = await db.select({ status: tasksTable.status }).from(tasksTable)
+    .where(and(eq(tasksTable.id, parseInt(req.params.id as string)), eq(tasksTable.projectId, projectId)));
   const [task] = await db.update(tasksTable)
     .set({ title, description, status, priority, dueDate: dueDate ? new Date(dueDate) : null, sortOrder })
     .where(and(eq(tasksTable.id, parseInt(req.params.id as string)), eq(tasksTable.projectId, projectId)))
     .returning();
   if (!task) return void res.status(404).json({ error: "Not found" });
-  await logActivity(projectId, req.user?.id, "task_updated", `Task "${task.title}" updated`);
+  if (status === "completed" && existing?.status !== "completed") {
+    await logActivity(projectId, req.user?.id, "task_completed", `Task "${task.title}" completed`);
+  } else {
+    await logActivity(projectId, req.user?.id, "task_updated", `Task "${task.title}" updated`);
+  }
   res.json({ data: task });
 });
 
