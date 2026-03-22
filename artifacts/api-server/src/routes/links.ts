@@ -24,6 +24,15 @@ router.get("/projects/:projectId/links", async (req: Request, res: Response) => 
   res.json({ data: items });
 });
 
+router.get("/projects/:projectId/links/:id", async (req: Request, res: Response) => {
+  const projectId = parseInt(req.params.projectId as string);
+  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  const [item] = await db.select().from(linksTable)
+    .where(and(eq(linksTable.id, parseInt(req.params.id as string)), eq(linksTable.projectId, projectId)));
+  if (!item) return void res.status(404).json({ error: "Not found" });
+  res.json({ data: item });
+});
+
 router.post("/projects/:projectId/links", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
   if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });

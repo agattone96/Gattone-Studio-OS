@@ -4011,6 +4011,86 @@ export const useCreateLink = <
 };
 
 /**
+ * @summary Get a link by ID
+ */
+export const getGetLinkUrl = (projectId: number, id: number) => {
+  return `/api/projects/${projectId}/links/${id}`;
+};
+
+export const getLink = async (
+  projectId: number,
+  id: number,
+  options?: RequestInit,
+): Promise<LinkResponse> => {
+  return customFetch<LinkResponse>(getGetLinkUrl(projectId, id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetLinkQueryKey = (projectId: number, id: number) => {
+  return [`/api/projects/${projectId}/links/${id}`] as const;
+};
+
+export const getGetLinkQueryOptions = <
+  TData = Awaited<ReturnType<typeof getLink>>,
+  TError = ErrorType<void>,
+>(
+  projectId: number,
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getLink>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetLinkQueryKey(projectId, id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLink>>> = ({
+    signal,
+  }) => getLink(projectId, id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(projectId && id),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getLink>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetLinkQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getLink>>
+>;
+export type GetLinkQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a link by ID
+ */
+
+export function useGetLink<
+  TData = Awaited<ReturnType<typeof getLink>>,
+  TError = ErrorType<void>,
+>(
+  projectId: number,
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getLink>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetLinkQueryOptions(projectId, id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Update a link
  */
 export const getUpdateLinkUrl = (projectId: number, id: number) => {

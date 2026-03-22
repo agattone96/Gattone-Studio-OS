@@ -837,6 +837,22 @@ paths:
                 $ref: "#/components/schemas/LinkResponse"
 
   /projects/{projectId}/links/{id}:
+    get:
+      tags: [links]
+      operationId: getLink
+      summary: Get a link by ID
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkResponse"
+        "404":
+          description: Not found
     put:
       tags: [links]
       operationId: updateLink

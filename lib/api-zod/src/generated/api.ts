@@ -1161,6 +1161,26 @@ export const CreateLinkBody = zod.object({
 });
 
 /**
+ * @summary Get a link by ID
+ */
+export const GetLinkParams = zod.object({
+  projectId: zod.coerce.number(),
+  id: zod.coerce.number(),
+});
+
+export const GetLinkResponse = zod.object({
+  data: zod.object({
+    id: zod.number(),
+    projectId: zod.number(),
+    label: zod.string(),
+    url: zod.string(),
+    linkType: zod.string(),
+    createdByUserId: zod.string().nullish(),
+    createdAt: zod.date(),
+  }),
+});
+
+/**
  * @summary Update a link
  */
 export const UpdateLinkParams = zod.object({
