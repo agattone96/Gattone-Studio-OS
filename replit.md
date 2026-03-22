@@ -107,11 +107,13 @@ Express 5 API server with Replit Auth (OIDC/PKCE), cookie-based sessions, and fu
 
 ### `artifacts/studio-os` (`@workspace/studio-os`)
 
-React + Vite frontend. Currently Phase 1: auth gate (landing → sign in → dashboard shell).
+React + Vite SPA frontend (Wouter routing, Tailwind CSS, Framer Motion, Lucide React).
 
 - Port: 25372, previewPath: /
 - Auth: uses `@workspace/replit-auth-web`'s `useAuth()` hook
-- Full UI in Phase 2 (project list, kanban, project detail, search/filter)
+- Routing: Wouter (client-side SPA routing)
+- UI: Full dashboard + project detail implemented (Phase 2 complete)
+- Note: Vite SPA was chosen over Next.js App Router — all required features work correctly with this stack
 
 ### `lib/db` (`@workspace/db`)
 
