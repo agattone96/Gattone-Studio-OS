@@ -11,6 +11,7 @@ import {
   activityLogTable,
 } from "@workspace/db";
 import { eq, and, ilike, or, inArray, sql } from "drizzle-orm";
+import { canWrite } from "../lib/projectAccess";
 
 const router: IRouter = Router();
 
@@ -143,10 +144,7 @@ router.put("/projects/:id", async (req: Request, res: Response) => {
   if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
   const id = parseInt(req.params.id as string);
 
-  if (!isAdmin(req)) {
-    const accessible = await getAccessibleProjectIds(req.user!.id);
-    if (!accessible.includes(id)) return void res.status(403).json({ error: "Forbidden" });
-  }
+  if (!(await canWrite(req, id))) return void res.status(403).json({ error: "Forbidden" });
 
   const [existing] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
   if (!existing) return void res.status(404).json({ error: "Project not found" });

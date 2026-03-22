@@ -1,15 +1,9 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { db, tagsTable, projectTagsTable, projectPermissionsTable } from "@workspace/db";
+import { db, tagsTable, projectTagsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { canWrite } from "../lib/projectAccess";
 
 const router: IRouter = Router();
-
-async function canAccess(req: Request, projectId: number): Promise<boolean> {
-  if (req.user?.role === "admin") return true;
-  const [perm] = await db.select().from(projectPermissionsTable)
-    .where(and(eq(projectPermissionsTable.projectId, projectId), eq(projectPermissionsTable.userId, req.user!.id as string)));
-  return !!perm;
-}
 
 router.get("/tags", async (req: Request, res: Response) => {
   if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
@@ -53,7 +47,7 @@ router.delete("/tags/:id", async (req: Request, res: Response) => {
 
 router.post("/projects/:projectId/tags/:tagId", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   const tagId = parseInt(req.params.tagId as string);
   await db.insert(projectTagsTable).values({ projectId, tagId }).onConflictDoNothing();
   const [tag] = await db.select().from(tagsTable).where(eq(tagsTable.id, tagId));
@@ -62,7 +56,7 @@ router.post("/projects/:projectId/tags/:tagId", async (req: Request, res: Respon
 
 router.delete("/projects/:projectId/tags/:tagId", async (req: Request, res: Response) => {
   const projectId = parseInt(req.params.projectId as string);
-  if (!(await canAccess(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
+  if (!(await canWrite(req, projectId))) return void res.status(403).json({ error: "Forbidden" });
   await db.delete(projectTagsTable).where(
     and(eq(projectTagsTable.projectId, projectId), eq(projectTagsTable.tagId, parseInt(req.params.tagId as string))),
   );
