@@ -5,11 +5,13 @@ import { eq } from "drizzle-orm";
 const router: IRouter = Router();
 
 router.get("/brands", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
   const brands = await db.select().from(brandsTable).orderBy(brandsTable.name);
   res.json({ data: brands });
 });
 
 router.get("/brands/:id", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
   const id = parseInt(req.params.id as string);
   const [brand] = await db.select().from(brandsTable).where(eq(brandsTable.id, id));
   if (!brand) return void res.status(404).json({ error: "Brand not found" });

@@ -1,4 +1,4 @@
-import { db, brandsTable, projectTypesTable, projectsTable, tagsTable, notesTable, statusHistoryTable } from "@workspace/db";
+import { db, brandsTable, projectTypesTable, projectsTable, tagsTable, notesTable, statusHistoryTable, projectTagsTable, aiProjectRelationshipsTable } from "@workspace/db";
 import { sql } from "drizzle-orm";
 
 async function seed() {
@@ -177,6 +177,39 @@ async function seed() {
       { projectId: studioOsProject.id, oldStatus: "idea", newStatus: "planned" },
       { projectId: studioOsProject.id, oldStatus: "planned", newStatus: "in-progress" },
     ]);
+  }
+
+  // Add project-tag relationships
+  const allTags = await db.select().from(tagsTable);
+  const tagBySlug = Object.fromEntries(allTags.map((t) => [t.slug, t]));
+
+  const studioOsId = projects.find((p) => p.name === "Studio OS")?.id;
+  const brandRefreshId = projects.find((p) => p.name === "Gattone Studios Brand Refresh")?.id;
+  const clientAlphaId = projects.find((p) => p.name === "Brand Strategy — Client Alpha")?.id;
+
+  const projectTagRecords = [
+    studioOsId && tagBySlug["featured"] ? { projectId: studioOsId, tagId: tagBySlug["featured"]!.id } : null,
+    studioOsId && tagBySlug["recurring"] ? { projectId: studioOsId, tagId: tagBySlug["recurring"]!.id } : null,
+    clientAlphaId && tagBySlug["urgent"] ? { projectId: clientAlphaId, tagId: tagBySlug["urgent"]!.id } : null,
+    clientAlphaId && tagBySlug["revenue"] ? { projectId: clientAlphaId, tagId: tagBySlug["revenue"]!.id } : null,
+    brandRefreshId && tagBySlug["featured"] ? { projectId: brandRefreshId, tagId: tagBySlug["featured"]!.id } : null,
+  ].filter(Boolean) as { projectId: number; tagId: number }[];
+
+  if (projectTagRecords.length > 0) {
+    await db.insert(projectTagsTable).values(projectTagRecords).onConflictDoNothing();
+    console.log(`Inserted ${projectTagRecords.length} project-tag relationships`);
+  }
+
+  // Add AI project relationships (cross-project relationships)
+  if (studioOsId && brandRefreshId) {
+    await db.insert(aiProjectRelationshipsTable).values({
+      sourceProjectId: studioOsId,
+      relatedProjectId: brandRefreshId,
+      relationshipType: "related",
+      confidence: 0.85,
+      explanation: "Studio OS manages Gattone Studios projects including the brand refresh. Strong operational dependency.",
+    }).onConflictDoNothing();
+    console.log("Inserted AI project relationship");
   }
 
   console.log("Seed complete!");

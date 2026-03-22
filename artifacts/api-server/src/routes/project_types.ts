@@ -5,11 +5,13 @@ import { eq } from "drizzle-orm";
 const router: IRouter = Router();
 
 router.get("/project-types", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
   const types = await db.select().from(projectTypesTable).orderBy(projectTypesTable.name);
   res.json({ data: types });
 });
 
 router.get("/project-types/:id", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) return void res.status(401).json({ error: "Unauthorized" });
   const id = parseInt(req.params.id as string);
   const [type] = await db.select().from(projectTypesTable).where(eq(projectTypesTable.id, id));
   if (!type) return void res.status(404).json({ error: "Project type not found" });
