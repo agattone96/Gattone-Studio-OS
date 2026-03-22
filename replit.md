@@ -21,8 +21,26 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 Dark premium internal studio operating system. Manages projects across 11 lifecycle statuses, 9 project types, full CRUD, AI assistant features, RBAC (Admin/Viewer).
 
 **Phase 1 complete:** Auth + DB schema + API layer + seed data
-**Phase 2:** Full UI (dashboard, project detail, kanban, filtering)
+**Phase 2 complete:** Full UI (dashboard, project detail, tasks, milestones, notes, links)
 **Phase 3:** AI features (summaries, suggestions, relationships)
+
+### Auth Notes
+- First user to log in auto-promoted to admin (via upsertUser first-user check)
+- Existing sessions get role refreshed from DB via requireAuth middleware
+- Role is stored in session data: user.role (admin|viewer)
+- Existing users can be promoted via SQL: UPDATE users SET role='admin' WHERE id=...
+
+### UI Features (Phase 2)
+- Dashboard: projects grouped by status, collapsible groups, new project modal
+- Project detail: Overview, Tasks, Milestones, Notes, Links tabs
+- Task CRUD with completion toggle (admin only for create/edit)
+- Milestone CRUD with completion toggle
+- Notes CRUD (admin only for create/delete)
+- Links CRUD with external link support
+- Activity log on Overview tab
+- Archive / Restore project actions
+- Sidebar: All Projects, Active, Completed, Archive, Settings + status filters
+- Status badge, priority badge components with color coding
 
 ### DB Schema (19 tables)
 - `sessions`, `users` (Replit Auth — users.id = Replit sub claim, role: admin|viewer)

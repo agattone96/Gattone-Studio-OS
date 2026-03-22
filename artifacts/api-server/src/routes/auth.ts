@@ -7,6 +7,7 @@ import {
   LogoutMobileSessionResponse,
 } from "@workspace/api-zod";
 import { db, usersTable } from "@workspace/db";
+import { count } from "drizzle-orm";
 import {
   clearSession,
   getOidcConfig,
@@ -68,9 +69,12 @@ async function upsertUser(claims: Record<string, unknown>) {
       | null,
   };
 
+  const [{ value: userCount }] = await db.select({ value: count() }).from(usersTable);
+  const isFirstUser = userCount === 0;
+
   const [user] = await db
     .insert(usersTable)
-    .values(userData)
+    .values({ ...userData, ...(isFirstUser ? { role: "admin" } : {}) })
     .onConflictDoUpdate({
       target: usersTable.id,
       set: {
@@ -83,6 +87,14 @@ async function upsertUser(claims: Record<string, unknown>) {
 }
 
 router.get("/auth/user", (req: Request, res: Response) => {
+  res.json(
+    GetCurrentAuthUserResponse.parse({
+      user: req.isAuthenticated() ? req.user : null,
+    }),
+  );
+});
+
+router.get("/me", (req: Request, res: Response) => {
   res.json(
     GetCurrentAuthUserResponse.parse({
       user: req.isAuthenticated() ? req.user : null,
@@ -176,6 +188,7 @@ router.get("/callback", async (req: Request, res: Response) => {
       firstName: dbUser.firstName,
       lastName: dbUser.lastName,
       profileImageUrl: dbUser.profileImageUrl,
+      role: dbUser.role,
     },
     access_token: tokens.access_token,
     refresh_token: tokens.refresh_token,
@@ -246,6 +259,7 @@ router.post(
           firstName: dbUser.firstName,
           lastName: dbUser.lastName,
           profileImageUrl: dbUser.profileImageUrl,
+          role: dbUser.role,
         },
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,

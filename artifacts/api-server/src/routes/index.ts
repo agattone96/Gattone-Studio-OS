@@ -12,11 +12,15 @@ import filesRouter from "./files";
 import tagsRouter from "./tags";
 import logsRouter from "./logs";
 import permissionsRouter from "./permissions";
+import { requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(authRouter);
+
+router.use(requireAuth);
+
 router.use(brandsRouter);
 router.use(projectTypesRouter);
 router.use(projectsRouter);

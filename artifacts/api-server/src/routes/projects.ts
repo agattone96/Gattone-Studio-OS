@@ -190,13 +190,19 @@ router.patch("/projects/:id/archive", async (req: Request, res: Response) => {
   if (!isAdmin(req)) return void res.status(403).json({ error: "Admin only" });
   const id = parseInt(req.params.id);
   const { archiveNotes } = req.body;
+  const [existing] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
+  if (!existing) return void res.status(404).json({ error: "Not found" });
   const [project] = await db
     .update(projectsTable)
     .set({ status: "archived", archiveNotes, archivedAt: new Date() })
     .where(eq(projectsTable.id, id))
     .returning();
-  if (!project) return void res.status(404).json({ error: "Not found" });
-  await db.insert(statusHistoryTable).values({ projectId: id, newStatus: "archived", changedByUserId: req.user?.id });
+  await db.insert(statusHistoryTable).values({
+    projectId: id,
+    oldStatus: existing.status,
+    newStatus: "archived",
+    changedByUserId: req.user?.id,
+  });
   await logActivity(id, req.user?.id, "project_archived", `Project "${project.name}" archived`);
   res.json({ data: await enrichProject(project) });
 });
@@ -204,12 +210,19 @@ router.patch("/projects/:id/archive", async (req: Request, res: Response) => {
 router.patch("/projects/:id/restore", async (req: Request, res: Response) => {
   if (!isAdmin(req)) return void res.status(403).json({ error: "Admin only" });
   const id = parseInt(req.params.id);
+  const [existing] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
+  if (!existing) return void res.status(404).json({ error: "Not found" });
   const [project] = await db
     .update(projectsTable)
     .set({ status: "planned", archivedAt: null })
     .where(eq(projectsTable.id, id))
     .returning();
-  if (!project) return void res.status(404).json({ error: "Not found" });
+  await db.insert(statusHistoryTable).values({
+    projectId: id,
+    oldStatus: existing.status,
+    newStatus: "planned",
+    changedByUserId: req.user?.id,
+  });
   await logActivity(id, req.user?.id, "project_restored", `Project "${project.name}" restored`);
   res.json({ data: await enrichProject(project) });
 });
