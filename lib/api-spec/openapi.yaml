@@ -1,22 +1,45 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Gattone Studios Studio OS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints
+  - name: brands
+    description: Brand operations
+  - name: project-types
+    description: Project type operations
+  - name: projects
+    description: Project operations
+  - name: tasks
+    description: Task operations
+  - name: milestones
+    description: Milestone operations
+  - name: notes
+    description: Note operations
+  - name: files
+    description: File operations
+  - name: links
+    description: Link operations
+  - name: tags
+    description: Tag operations
+  - name: logs
+    description: Log and history operations
+  - name: permissions
+    description: Project permission operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +47,2037 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+        - $ref: "#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: Auth status resolved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserEnvelope"
+
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to the OIDC authorization endpoint
+
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uri
+      responses:
+        "302":
+          description: Redirect to the returnTo path on success
+
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+        - $ref: "#/components/parameters/SessionCookie"
+      responses:
+        "302":
+          description: Redirect to the OIDC provider logout URL
+
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange a mobile OIDC code for a session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobileTokenExchangeRequest"
+      responses:
+        "200":
+          description: Session created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileTokenExchangeSuccess"
+        "400":
+          description: Missing or invalid required fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Token did not contain usable claims
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Token exchange failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      summary: Delete a mobile session token
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+      responses:
+        "200":
+          description: Logout processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutSuccess"
+
+  # Brands
+  /brands:
+    get:
+      tags: [brands]
+      operationId: listBrands
+      summary: List all brands
+      responses:
+        "200":
+          description: List of brands
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandList"
+    post:
+      tags: [brands]
+      operationId: createBrand
+      summary: Create a brand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBrandBody"
+      responses:
+        "201":
+          description: Brand created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandResponse"
+
+  /brands/{id}:
+    get:
+      tags: [brands]
+      operationId: getBrand
+      summary: Get a brand by ID
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Brand found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      tags: [brands]
+      operationId: updateBrand
+      summary: Update a brand
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBrandBody"
+      responses:
+        "200":
+          description: Brand updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandResponse"
+    delete:
+      tags: [brands]
+      operationId: deleteBrand
+      summary: Delete a brand
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # Project Types
+  /project-types:
+    get:
+      tags: [project-types]
+      operationId: listProjectTypes
+      summary: List all project types
+      responses:
+        "200":
+          description: List of project types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectTypeList"
+    post:
+      tags: [project-types]
+      operationId: createProjectType
+      summary: Create a project type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectTypeBody"
+      responses:
+        "201":
+          description: Project type created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectTypeResponse"
+
+  /project-types/{id}:
+    get:
+      tags: [project-types]
+      operationId: getProjectType
+      summary: Get a project type by ID
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Project type found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectTypeResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      tags: [project-types]
+      operationId: updateProjectType
+      summary: Update a project type
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectTypeBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectTypeResponse"
+    delete:
+      tags: [project-types]
+      operationId: deleteProjectType
+      summary: Delete a project type
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # Projects
+  /projects:
+    get:
+      tags: [projects]
+      operationId: listProjects
+      summary: List projects
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: brandId
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: typeId
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: priority
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: includeArchived
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectList"
+    post:
+      tags: [projects]
+      operationId: createProject
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+
+  /projects/{id}:
+    get:
+      tags: [projects]
+      operationId: getProject
+      summary: Get a project by ID
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Project found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      tags: [projects]
+      operationId: updateProject
+      summary: Update a project
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+    delete:
+      tags: [projects]
+      operationId: deleteProject
+      summary: Permanently delete a project (Admin only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  /projects/{id}/archive:
+    patch:
+      tags: [projects]
+      operationId: archiveProject
+      summary: Archive a project (Admin only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArchiveProjectBody"
+      responses:
+        "200":
+          description: Archived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+
+  /projects/{id}/restore:
+    patch:
+      tags: [projects]
+      operationId: restoreProject
+      summary: Restore an archived project (Admin only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Restored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+
+  # Tasks
+  /projects/{projectId}/tasks:
+    get:
+      tags: [tasks]
+      operationId: listTasks
+      summary: List tasks for a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskList"
+    post:
+      tags: [tasks]
+      operationId: createTask
+      summary: Create a task
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskBody"
+      responses:
+        "201":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+
+  /projects/{projectId}/tasks/{id}:
+    get:
+      tags: [tasks]
+      operationId: getTask
+      summary: Get a task by ID
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Task found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+    put:
+      tags: [tasks]
+      operationId: updateTask
+      summary: Update a task
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+    delete:
+      tags: [tasks]
+      operationId: deleteTask
+      summary: Delete a task
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # Milestones
+  /projects/{projectId}/milestones:
+    get:
+      tags: [milestones]
+      operationId: listMilestones
+      summary: List milestones for a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of milestones
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MilestoneList"
+    post:
+      tags: [milestones]
+      operationId: createMilestone
+      summary: Create a milestone
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMilestoneBody"
+      responses:
+        "201":
+          description: Milestone created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MilestoneResponse"
+
+  /projects/{projectId}/milestones/{id}:
+    get:
+      tags: [milestones]
+      operationId: getMilestone
+      summary: Get a milestone by ID
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Milestone found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MilestoneResponse"
+    put:
+      tags: [milestones]
+      operationId: updateMilestone
+      summary: Update a milestone
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMilestoneBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MilestoneResponse"
+    delete:
+      tags: [milestones]
+      operationId: deleteMilestone
+      summary: Delete a milestone
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # Notes
+  /projects/{projectId}/notes:
+    get:
+      tags: [notes]
+      operationId: listNotes
+      summary: List notes for a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of notes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteList"
+    post:
+      tags: [notes]
+      operationId: createNote
+      summary: Create a note
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNoteBody"
+      responses:
+        "201":
+          description: Note created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteResponse"
+
+  /projects/{projectId}/notes/{id}:
+    get:
+      tags: [notes]
+      operationId: getNote
+      summary: Get a note by ID
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Note found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteResponse"
+    put:
+      tags: [notes]
+      operationId: updateNote
+      summary: Update a note
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateNoteBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteResponse"
+    delete:
+      tags: [notes]
+      operationId: deleteNote
+      summary: Delete a note
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # Files
+  /projects/{projectId}/files:
+    get:
+      tags: [files]
+      operationId: listFiles
+      summary: List files for a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of files
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileList"
+
+  /projects/{projectId}/files/{id}:
+    delete:
+      tags: [files]
+      operationId: deleteFile
+      summary: Delete a file record
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # Links
+  /projects/{projectId}/links:
+    get:
+      tags: [links]
+      operationId: listLinks
+      summary: List links for a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of links
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkList"
+    post:
+      tags: [links]
+      operationId: createLink
+      summary: Create a link
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLinkBody"
+      responses:
+        "201":
+          description: Link created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkResponse"
+
+  /projects/{projectId}/links/{id}:
+    put:
+      tags: [links]
+      operationId: updateLink
+      summary: Update a link
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLinkBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkResponse"
+    delete:
+      tags: [links]
+      operationId: deleteLink
+      summary: Delete a link
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # Tags
+  /tags:
+    get:
+      tags: [tags]
+      operationId: listTags
+      summary: List all tags
+      responses:
+        "200":
+          description: List of tags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagList"
+    post:
+      tags: [tags]
+      operationId: createTag
+      summary: Create a tag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTagBody"
+      responses:
+        "201":
+          description: Tag created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagResponse"
+
+  /tags/{id}:
+    delete:
+      tags: [tags]
+      operationId: deleteTag
+      summary: Delete a tag
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  /projects/{projectId}/tags/{tagId}:
+    post:
+      tags: [tags]
+      operationId: addProjectTag
+      summary: Add a tag to a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - name: tagId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tag added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagResponse"
+    delete:
+      tags: [tags]
+      operationId: removeProjectTag
+      summary: Remove a tag from a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - name: tagId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Tag removed
+
+  # Activity & History
+  /projects/{projectId}/activity:
+    get:
+      tags: [logs]
+      operationId: listActivityLog
+      summary: Get project activity log
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: Activity log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityLogList"
+
+  /projects/{projectId}/status-history:
+    get:
+      tags: [logs]
+      operationId: listStatusHistory
+      summary: Get project status history
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: Status history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusHistoryList"
+
+  /projects/{projectId}/decision-log:
+    get:
+      tags: [logs]
+      operationId: listDecisionLog
+      summary: Get project decision log
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: Decision log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionLogList"
+    post:
+      tags: [logs]
+      operationId: createDecision
+      summary: Create a decision log entry
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDecisionBody"
+      responses:
+        "201":
+          description: Decision created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionLogResponse"
+
+  # Permissions
+  /projects/{projectId}/permissions:
+    get:
+      tags: [permissions]
+      operationId: listProjectPermissions
+      summary: List project permissions
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionList"
+    post:
+      tags: [permissions]
+      operationId: addProjectPermission
+      summary: Grant a user access to a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePermissionBody"
+      responses:
+        "201":
+          description: Permission granted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionResponse"
+
+  /projects/{projectId}/permissions/{id}:
+    delete:
+      tags: [permissions]
+      operationId: removeProjectPermission
+      summary: Remove project permission
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Removed
+
 components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    ProjectIdParam:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: integer
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      schema:
+        type: string
+
   schemas:
     HealthStatus:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    AuthUser:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        profileImageUrl:
+          type: string
+          nullable: true
+        role:
+          type: string
+          nullable: true
+
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        code_verifier:
+          type: string
+          minLength: 1
+        redirect_uri:
+          type: string
+          minLength: 1
+          format: uri
+        state:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          const: true
+
+    ExchangeMobileAuthorizationCodeBody:
+      $ref: "#/components/schemas/MobileTokenExchangeRequest"
+
+    ExchangeMobileAuthorizationCodeResponse:
+      $ref: "#/components/schemas/MobileTokenExchangeSuccess"
+
+    LogoutMobileSessionResponse:
+      $ref: "#/components/schemas/LogoutSuccess"
+
+    GetCurrentAuthUserResponse:
+      $ref: "#/components/schemas/AuthUserEnvelope"
+
+    # Brand
+    Brand:
+      type: object
+      required: [id, name, slug, isBuiltin, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isBuiltin:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    BrandList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Brand"
+
+    BrandResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Brand"
+
+    CreateBrandBody:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isBuiltin:
+          type: boolean
+
+    UpdateBrandBody:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isBuiltin:
+          type: boolean
+
+    # ProjectType
+    ProjectType:
+      type: object
+      required: [id, name, slug, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProjectTypeList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectType"
+
+    ProjectTypeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/ProjectType"
+
+    CreateProjectTypeBody:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+
+    UpdateProjectTypeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+
+    # Project
+    Project:
+      type: object
+      required: [id, name, status, priority, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+          nullable: true
+        name:
+          type: string
+        shortTitle:
+          type: string
+          nullable: true
+        summary:
+          type: string
+          nullable: true
+        longDescription:
+          type: string
+          nullable: true
+        purpose:
+          type: string
+          nullable: true
+        desiredOutcome:
+          type: string
+          nullable: true
+        projectTypeId:
+          type: integer
+          nullable: true
+        brandId:
+          type: integer
+          nullable: true
+        parentProjectId:
+          type: integer
+          nullable: true
+        ownerUserId:
+          type: string
+          nullable: true
+        priority:
+          type: string
+        status:
+          type: string
+        currentPhase:
+          type: string
+          nullable: true
+        currentFocus:
+          type: string
+          nullable: true
+        whyItMatters:
+          type: string
+          nullable: true
+        risksBlockers:
+          type: string
+          nullable: true
+        dependencies:
+          type: string
+          nullable: true
+        nextStep:
+          type: string
+          nullable: true
+        currentBottleneck:
+          type: string
+          nullable: true
+        reviewState:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        targetLaunchDate:
+          type: string
+          format: date-time
+          nullable: true
+        effortLevel:
+          type: string
+          nullable: true
+        completionPercentage:
+          type: integer
+          nullable: true
+        visualDirection:
+          type: string
+          nullable: true
+        referencesText:
+          type: string
+          nullable: true
+        workflowPipelineNotes:
+          type: string
+          nullable: true
+        technicalNotes:
+          type: string
+          nullable: true
+        structureNotes:
+          type: string
+          nullable: true
+        strategyNotes:
+          type: string
+          nullable: true
+        finalOutcome:
+          type: string
+          nullable: true
+        lessonsLearned:
+          type: string
+          nullable: true
+        reusableParts:
+          type: string
+          nullable: true
+        archiveNotes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        archivedAt:
+          type: string
+          format: date-time
+          nullable: true
+        brand:
+          $ref: "#/components/schemas/Brand"
+          nullable: true
+        projectType:
+          $ref: "#/components/schemas/ProjectType"
+          nullable: true
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+
+    ProjectList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+
+    ProjectResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Project"
+
+    CreateProjectBody:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        shortTitle:
+          type: string
+          nullable: true
+        summary:
+          type: string
+          nullable: true
+        purpose:
+          type: string
+          nullable: true
+        desiredOutcome:
+          type: string
+          nullable: true
+        projectTypeId:
+          type: integer
+          nullable: true
+        brandId:
+          type: integer
+          nullable: true
+        priority:
+          type: string
+        status:
+          type: string
+        currentFocus:
+          type: string
+          nullable: true
+        nextStep:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+
+    UpdateProjectBody:
+      type: object
+      properties:
+        name:
+          type: string
+        shortTitle:
+          type: string
+          nullable: true
+        summary:
+          type: string
+          nullable: true
+        longDescription:
+          type: string
+          nullable: true
+        purpose:
+          type: string
+          nullable: true
+        desiredOutcome:
+          type: string
+          nullable: true
+        projectTypeId:
+          type: integer
+          nullable: true
+        brandId:
+          type: integer
+          nullable: true
+        ownerUserId:
+          type: string
+          nullable: true
+        priority:
+          type: string
+        status:
+          type: string
+        currentPhase:
+          type: string
+          nullable: true
+        currentFocus:
+          type: string
+          nullable: true
+        whyItMatters:
+          type: string
+          nullable: true
+        risksBlockers:
+          type: string
+          nullable: true
+        dependencies:
+          type: string
+          nullable: true
+        nextStep:
+          type: string
+          nullable: true
+        currentBottleneck:
+          type: string
+          nullable: true
+        reviewState:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        targetLaunchDate:
+          type: string
+          format: date-time
+          nullable: true
+        effortLevel:
+          type: string
+          nullable: true
+        completionPercentage:
+          type: integer
+          nullable: true
+        visualDirection:
+          type: string
+          nullable: true
+        referencesText:
+          type: string
+          nullable: true
+        workflowPipelineNotes:
+          type: string
+          nullable: true
+        technicalNotes:
+          type: string
+          nullable: true
+        structureNotes:
+          type: string
+          nullable: true
+        strategyNotes:
+          type: string
+          nullable: true
+        finalOutcome:
+          type: string
+          nullable: true
+        lessonsLearned:
+          type: string
+          nullable: true
+        reusableParts:
+          type: string
+          nullable: true
+
+    ArchiveProjectBody:
+      type: object
+      properties:
+        archiveNotes:
+          type: string
+          nullable: true
+
+    # Task
+    Task:
+      type: object
+      required: [id, projectId, title, status, priority, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        sortOrder:
+          type: integer
+        createdByUserId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TaskList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+
+    TaskResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Task"
+
+    CreateTaskBody:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        sortOrder:
+          type: integer
+
+    UpdateTaskBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        sortOrder:
+          type: integer
+
+    # Milestone
+    Milestone:
+      type: object
+      required: [id, projectId, title, status, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        targetDate:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+        sortOrder:
+          type: integer
+        createdByUserId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    MilestoneList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Milestone"
+
+    MilestoneResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Milestone"
+
+    CreateMilestoneBody:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        targetDate:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+        sortOrder:
+          type: integer
+
+    UpdateMilestoneBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        targetDate:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+        sortOrder:
+          type: integer
+
+    # Note
+    Note:
+      type: object
+      required: [id, projectId, noteType, body, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        noteType:
+          type: string
+        title:
+          type: string
+          nullable: true
+        body:
+          type: string
+        createdByUserId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    NoteList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Note"
+
+    NoteResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Note"
+
+    CreateNoteBody:
+      type: object
+      required: [body]
+      properties:
+        noteType:
+          type: string
+        title:
+          type: string
+          nullable: true
+        body:
+          type: string
+
+    UpdateNoteBody:
+      type: object
+      properties:
+        noteType:
+          type: string
+        title:
+          type: string
+          nullable: true
+        body:
+          type: string
+
+    # File
+    File:
+      type: object
+      required: [id, projectId, originalFilename, storedFilename, storagePath, createdAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        uploadedByUserId:
+          type: string
+          nullable: true
+        originalFilename:
+          type: string
+        storedFilename:
+          type: string
+        storagePath:
+          type: string
+        mimeType:
+          type: string
+          nullable: true
+        fileSize:
+          type: integer
+          nullable: true
+        visibility:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    FileList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/File"
+
+    # Link
+    Link:
+      type: object
+      required: [id, projectId, label, url, linkType, createdAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        label:
+          type: string
+        url:
+          type: string
+        linkType:
+          type: string
+        createdByUserId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    LinkList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Link"
+
+    LinkResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Link"
+
+    CreateLinkBody:
+      type: object
+      required: [label, url]
+      properties:
+        label:
+          type: string
+        url:
+          type: string
+        linkType:
+          type: string
+
+    UpdateLinkBody:
+      type: object
+      properties:
+        label:
+          type: string
+        url:
+          type: string
+        linkType:
+          type: string
+
+    # Tag
+    Tag:
+      type: object
+      required: [id, name, slug, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    TagList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+
+    TagResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Tag"
+
+    CreateTagBody:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+
+    # ActivityLog
+    ActivityLogEntry:
+      type: object
+      required: [id, actionType, createdAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+          nullable: true
+        actorUserId:
+          type: string
+          nullable: true
+        actionType:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        metadataJson:
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    ActivityLogList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityLogEntry"
+
+    # StatusHistory
+    StatusHistoryEntry:
+      type: object
+      required: [id, projectId, newStatus, createdAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        oldStatus:
+          type: string
+          nullable: true
+        newStatus:
+          type: string
+        changedByUserId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    StatusHistoryList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusHistoryEntry"
+
+    # DecisionLog
+    DecisionLogEntry:
+      type: object
+      required: [id, projectId, title, decisionText, createdAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        title:
+          type: string
+        decisionText:
+          type: string
+        rationale:
+          type: string
+          nullable: true
+        createdByUserId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    DecisionLogList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecisionLogEntry"
+
+    DecisionLogResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/DecisionLogEntry"
+
+    CreateDecisionBody:
+      type: object
+      required: [title, decisionText]
+      properties:
+        title:
+          type: string
+        decisionText:
+          type: string
+        rationale:
+          type: string
+          nullable: true
+
+    # Permission
+    ProjectPermission:
+      type: object
+      required: [id, projectId, userId, accessLevel, createdAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        userId:
+          type: string
+        accessLevel:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    PermissionList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectPermission"
+
+    PermissionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/ProjectPermission"
+
+    CreatePermissionBody:
+      type: object
+      required: [userId, accessLevel]
+      properties:
+        userId:
+          type: string
+        accessLevel:
+          type: string

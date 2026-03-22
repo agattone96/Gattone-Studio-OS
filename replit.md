@@ -16,23 +16,47 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Project: Gattone Studios Studio OS
+
+Dark premium internal studio operating system. Manages projects across 11 lifecycle statuses, 9 project types, full CRUD, AI assistant features, RBAC (Admin/Viewer).
+
+**Phase 1 complete:** Auth + DB schema + API layer + seed data
+**Phase 2:** Full UI (dashboard, project detail, kanban, filtering)
+**Phase 3:** AI features (summaries, suggestions, relationships)
+
+### DB Schema (19 tables)
+- `sessions`, `users` (Replit Auth — users.id = Replit sub claim, role: admin|viewer)
+- `brands`, `project_types`, `projects` (11 statuses, 4 priorities)
+- `project_permissions` (RBAC: Admin sees all, Viewer sees only permitted projects)
+- `tasks`, `milestones`, `notes`, `files`, `links`
+- `tags`, `project_tags`
+- `activity_log`, `decision_log`, `status_history`
+- `ai_runs`, `ai_suggestions`, `ai_project_relationships`, `ai_summaries`
+
+### Seed data
+Run: `pnpm --filter @workspace/scripts run seed`
+- 7 brands (Gattone Studios, Internal, Client Work, Creative Lab, Education, Marketing, R&D)
+- 9 project types (Brand Identity, Web Design, Motion Design, Product Design, Print, Photography, Illustration, Strategy, Development)
+- 5 tags + 7 projects across various statuses
+
 ## Structure
 
 ```text
 artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
+├── artifacts/
+│   ├── api-server/         # Express API server (port 8080, all routes under /api)
+│   └── studio-os/          # React+Vite frontend (port 25372, previewPath /)
+├── lib/
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+│   ├── db/                 # Drizzle ORM schema + DB connection
+│   └── replit-auth-web/    # useAuth hook for React frontends
+├── scripts/
+│   └── src/seed.ts         # Database seed script
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+└── tsconfig.json
 ```
 
 ## TypeScript & Composite Projects
@@ -52,15 +76,24 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 ### `artifacts/api-server` (`@workspace/api-server`)
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
+Express 5 API server with Replit Auth (OIDC/PKCE), cookie-based sessions, and full CRUD for all Studio OS resources.
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
+- App setup: `src/app.ts` — CORS, cookieParser, authMiddleware, routes at `/api`
+- Auth: `src/lib/auth.ts` + `src/middlewares/authMiddleware.ts` + `src/routes/auth.ts`
+- Routes: brands, project_types, projects (with archive/restore), tasks, milestones, notes, links, files, tags, logs (activity/status-history/decision-log), permissions
+- RBAC: Admin = all access; Viewer = only projects granted via `project_permissions`
+- Depends on: `@workspace/db`, `@workspace/api-zod`, openid-client, cookie-parser
 - `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
 - Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+
+### `artifacts/studio-os` (`@workspace/studio-os`)
+
+React + Vite frontend. Currently Phase 1: auth gate (landing → sign in → dashboard shell).
+
+- Port: 25372, previewPath: /
+- Auth: uses `@workspace/replit-auth-web`'s `useAuth()` hook
+- Full UI in Phase 2 (project list, kanban, project detail, search/filter)
 
 ### `lib/db` (`@workspace/db`)
 
